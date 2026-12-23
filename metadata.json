@@ -1,0 +1,6 @@
+{
+  "name": "Nexo",
+  "description": "Chat en tiempo real cifrado de extremo a extremo con códigos de amigo, multimedia, notas de voz, archivos, llamadas y personalización en modo oscuro.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

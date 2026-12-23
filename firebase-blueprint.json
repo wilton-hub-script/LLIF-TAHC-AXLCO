@@ -1,0 +1,198 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile containing email and customization preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the account owner." },
+        "email": { "type": "string", "description": "Google account email (owner-only PII)." },
+        "displayName": { "type": "string", "description": "Display name shown to friends." },
+        "bio": { "type": "string", "description": "Short personal status or bio." },
+        "friendCode": { "type": "string", "description": "Immutable unique friend ID in NX-XXXXXX format." },
+        "avatarBase64": { "type": "string", "description": "Compressed custom avatar JPEG encoded in Base64." },
+        "avatarColorHex": { "type": "string", "description": "Fallback avatar hex accent color." },
+        "photoUrl": { "type": "string", "description": "Google account photo URL." },
+        "publicKeyB64": { "type": "string", "description": "Base64-encoded ECDH P-256 public key for E2EE." },
+        "onlineStatus": { "type": "string", "enum": ["online", "offline"] },
+        "lastSeenAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last activity." },
+        "accentTheme": { "type": "string", "description": "Preferred UI accent theme key." },
+        "bubbleStyle": { "type": "string", "description": "Preferred chat bubble style key." },
+        "notificationSound": { "type": "string", "description": "Preferred notification sound key." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "friendCode", "onlineStatus", "lastSeenAt", "createdAt", "updatedAt"]
+    },
+    "DirectoryEntry": {
+      "title": "DirectoryEntry",
+      "description": "Friend-code lookup card without PII (no email). Readable only by exact get(friendCode).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "friendCode": { "type": "string" },
+        "displayName": { "type": "string" },
+        "bio": { "type": "string" },
+        "avatarBase64": { "type": "string" },
+        "avatarColorHex": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "publicKeyB64": { "type": "string" },
+        "onlineStatus": { "type": "string", "enum": ["online", "offline"] },
+        "lastSeenAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "friendCode", "displayName", "onlineStatus", "lastSeenAt", "createdAt", "updatedAt"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Friend connection request between two users found by friend code.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string" },
+        "toUid": { "type": "string" },
+        "participantUids": { "type": "array", "description": "Two sorted UIDs for scoped queries." },
+        "fromName": { "type": "string" },
+        "fromCode": { "type": "string" },
+        "fromAvatarB64": { "type": "string" },
+        "fromAvatarColor": { "type": "string" },
+        "fromPhotoUrl": { "type": "string" },
+        "fromPublicKeyB64": { "type": "string" },
+        "toName": { "type": "string" },
+        "toCode": { "type": "string" },
+        "toAvatarB64": { "type": "string" },
+        "toAvatarColor": { "type": "string" },
+        "toPhotoUrl": { "type": "string" },
+        "toPublicKeyB64": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "toUid", "participantUids", "fromName", "fromCode", "toName", "toCode", "status", "createdAt", "updatedAt"]
+    },
+    "ChatRoom": {
+      "title": "ChatRoom",
+      "description": "1-to-1 encrypted conversation metadata between accepted friends.",
+      "type": "object",
+      "properties": {
+        "participantUids": { "type": "array" },
+        "memberA": { "type": "string" },
+        "memberB": { "type": "string" },
+        "nameA": { "type": "string" },
+        "nameB": { "type": "string" },
+        "codeA": { "type": "string" },
+        "codeB": { "type": "string" },
+        "colorA": { "type": "string" },
+        "colorB": { "type": "string" },
+        "photoA": { "type": "string" },
+        "photoB": { "type": "string" },
+        "pubKeyA": { "type": "string" },
+        "pubKeyB": { "type": "string" },
+        "lastMessageCipher": { "type": "string" },
+        "lastMessageIv": { "type": "string" },
+        "lastMessageType": { "type": "string", "enum": ["empty", "text", "image", "voice", "file", "deleted", "call"] },
+        "lastMessageSenderId": { "type": "string" },
+        "lastMessageStatus": { "type": "string", "enum": ["sent", "delivered", "read"] },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "unreadCountA": { "type": "integer" },
+        "unreadCountB": { "type": "integer" },
+        "typingA": { "type": "boolean" },
+        "typingB": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantUids", "memberA", "memberB", "nameA", "nameB", "codeA", "codeB", "lastMessageType", "lastMessageStatus", "lastMessageAt", "unreadCountA", "unreadCountB", "typingA", "typingB", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "End-to-end encrypted message inside a chat room.",
+      "type": "object",
+      "properties": {
+        "participantUids": { "type": "array" },
+        "senderId": { "type": "string" },
+        "msgType": { "type": "string", "enum": ["text", "image", "voice", "file", "call"] },
+        "cipherText": { "type": "string" },
+        "iv": { "type": "string" },
+        "encryptedFlag": { "type": "boolean" },
+        "mediaName": { "type": "string" },
+        "mediaMime": { "type": "string" },
+        "mediaSize": { "type": "integer" },
+        "mediaDurationMs": { "type": "integer" },
+        "mediaCipherB64": { "type": "string" },
+        "mediaIv": { "type": "string" },
+        "mediaChunks": { "type": "integer" },
+        "deliveryStatus": { "type": "string", "enum": ["sent", "delivered", "read"] },
+        "deletedForAll": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantUids", "senderId", "msgType", "encryptedFlag", "deliveryStatus", "deletedForAll", "createdAt", "updatedAt"]
+    },
+    "MediaChunk": {
+      "title": "MediaChunk",
+      "description": "Encrypted binary chunk for attachments larger than a single inline payload.",
+      "type": "object",
+      "properties": {
+        "participantUids": { "type": "array" },
+        "senderId": { "type": "string" },
+        "messageId": { "type": "string" },
+        "chunkIndex": { "type": "integer" },
+        "cipherB64": { "type": "string" },
+        "iv": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantUids", "senderId", "messageId", "chunkIndex", "cipherB64", "iv", "createdAt"]
+    },
+    "CallSession": {
+      "title": "CallSession",
+      "description": "Real-time voice and video call signaling session.",
+      "type": "object",
+      "properties": {
+        "participantUids": { "type": "array" },
+        "callerId": { "type": "string" },
+        "calleeId": { "type": "string" },
+        "callerName": { "type": "string" },
+        "callerCode": { "type": "string" },
+        "calleeName": { "type": "string" },
+        "calleeCode": { "type": "string" },
+        "chatId": { "type": "string" },
+        "callType": { "type": "string", "enum": ["voice", "video"] },
+        "status": { "type": "string", "enum": ["ringing", "accepted", "declined", "ended", "missed"] },
+        "qualityMode": { "type": "string", "enum": ["hd", "balanced", "low_bandwidth"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantUids", "callerId", "calleeId", "callerName", "callerCode", "calleeName", "calleeCode", "chatId", "callType", "status", "qualityMode", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated private user profiles and preferences."
+    },
+    "/directory/{friendCode}": {
+      "schema": { "$ref": "#/entities/DirectoryEntry" },
+      "description": "Public-by-exact-code lookup entries containing no email or PII."
+    },
+    "/friendRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Friend request workflow documents shared by exactly two participants."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatRoom" },
+      "description": "1-to-1 encrypted chat room metadata."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Encrypted messages with denormalized participantUids for fast rule checks."
+    },
+    "/chats/{chatId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/MediaChunk" },
+      "description": "Encrypted binary chunks for larger file attachments."
+    },
+    "/calls/{callId}": {
+      "schema": { "$ref": "#/entities/CallSession" },
+      "description": "Voice and video call signaling documents."
+    }
+  }
+}

@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Nexo</string>
+    <string name="tagline">Mensajería privada, instantánea y cifrada de extremo a extremo.</string>
+    <string name="sign_in_google">Continuar con Google</string>
+    <string name="tab_chats">Chats</string>
+    <string name="tab_friends">Amigos</string>
+    <string name="tab_calls">Llamadas</string>
+    <string name="tab_settings">Ajustes</string>
+    <string name="message_placeholder">Mensaje cifrado…</string>
+    <string name="send">Enviar</string>
+    <string name="deleted_for_everyone">Mensaje eliminado para ambos</string>
+    <string name="typing">escribiendo…</string>
+    <string name="online">En línea</string>
+    <string name="offline">Desconectado</string>
+    <string name="low_data_mode">Modo datos lentos</string>
+</resources>
